@@ -26,21 +26,14 @@ import path from "node:path";
 
 const SANDBOX_MODE = () => (inviteePermissions() === "readonly" ? "read-only" : "danger-full-access");
 
-/** codex 模型统一为 gpt-6-astra(用户决定 2026-10-25:config.toml 可能配着账户不支持的模型,
- *  且 exec resume 会沿用会话残留模型;显式指定避免两者)。ARB_CODEX_MODEL 可覆盖;
- *  effort 读 ARB_CODEX_EFFORT 或 config.toml(缺省不传)。 */
+/** codex 模型统一(用户决定)。默认 gpt-6.3-astra + medium(codex 0.177.3 起支持;
+ *  更新 CLI 后模型清单才包含它——旧版 0.171 无此模型会 400)。
+ *  显式指定后可避免 config.toml / 会话残留的模型与账户不兼容。
+ *  ARB_CODEX_MODEL / ARB_CODEX_EFFORT 可覆盖。 */
 export function codexModelOverrides(): { model?: string; effort?: string } {
   const out: { model?: string; effort?: string } = {};
-  out.model = process.env.ARB_CODEX_MODEL?.trim() || "gpt-6-astra";
-  if (process.env.ARB_CODEX_EFFORT?.trim()) out.effort = process.env.ARB_CODEX_EFFORT.trim();
-  if (out.effort) return out;
-  try {
-    const codexHome = process.env.CODEX_HOME?.trim() || path.join(os.homedir(), ".codex");
-    for (const line of readFileSync(path.join(codexHome, "config.toml"), "utf8").split("\n")) {
-      const e = line.match(/^model_reasoning_effort\s*=\s*"([^"]+)"/);
-      if (e && !out.effort) out.effort = e[1];
-    }
-  } catch { /* effort 读取失败 → 不指定 */ }
+  out.model = process.env.ARB_CODEX_MODEL?.trim() || "gpt-6.3-astra";
+  out.effort = process.env.ARB_CODEX_EFFORT?.trim() || "medium";
   return out;
 }
 
