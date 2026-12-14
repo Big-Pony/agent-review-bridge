@@ -31,8 +31,16 @@ import { DatabaseSync } from "node:sqlite";
 const BRIDGE_TOOLS = ["agent_invite", "agent_continue", "agent_result", "agent_session"];
 
 export const ZCODE_CJS_CANDIDATES = [
+  // macOS 应用包
   "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs",
   path.join(os.homedir(), "Applications/ZCode.app/Contents/Resources/glm/zcode.cjs"),
+  // Linux 桌面版(deb/rpm 安装位置)
+  "/opt/ZCode/resources/glm/zcode.cjs",
+  "/usr/share/zcode/resources/glm/zcode.cjs",
+  "/usr/lib/zcode/resources/glm/zcode.cjs",
+  "/opt/zcode/resources/glm/zcode.cjs",
+  // Windows(资料性,桥当前仅支持 POSIX 宿主)
+  path.join(os.homedir(), "AppData/Local/Programs/ZCode/resources/glm/zcode.cjs"),
 ];
 
 export function zcodeResolveNode(): string {
