@@ -81,6 +81,23 @@ bash ~/agent-review-bridge/hosts/install.sh        # 自动找 Node、注册三�
 
 已知限制与实测细节见 [VERIFICATION.md](VERIFICATION.md)(ZCode 桌面包无终端 TUI,手动接管走桌面任务列表;宿主侧 MCP 超时差异等)。
 
+## 附赠 skill：直接和 Codex 对话（增量读取）
+
+`skills/codex-chat/` 是一个独立 skill（不依赖桥）：在后台跑 `codex exec --json`，事件实时写入 `events.jsonl`，AI 用 `read --offset` 增量读取；续聊沿用原 thread。适合"只想让一个 AI 和 Codex 对话"的场景。
+
+```sh
+# 安装(已随本仓库提供; 三个宿主各复制一份即可)
+cp -R skills/codex-chat ~/.agents/skills/          # ZCode / 共享
+cp -R skills/codex-chat ~/.claude/skills/          # Claude Code
+
+# 用法
+node ~/.agents/skills/codex-chat/scripts/codex-chat.mjs start --cwd "$PWD" --prompt "请评审..."
+node ~/.agents/skills/codex-chat/scripts/codex-chat.mjs read  --run <run> --offset <n>
+node ~/.agents/skills/codex-chat/scripts/codex-chat.mjs say   --run <run> --prompt "追问..."
+```
+
+增量粒度：事件级（工具调用实时可见；答复正文在结束时整条到达）。需要逐字流请用 `codex app-server` 的 `item/agentMessage/delta`。
+
 ## 目录结构
 
 ```
